@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "generated-plugin/examples/landing-page-example.html",
+  "entry": "generated-plugin/examples/landing-page-example.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-06-15T15:31:03.812Z",
+  "updatedAt": "2026-06-15T15:31:03.812Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

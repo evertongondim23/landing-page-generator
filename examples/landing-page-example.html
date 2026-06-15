@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forma — Briefings visuais que o time todo entende</title>
+  <style>
+    /* === Tokens === */
+    :root {
+      --bg:       oklch(99% 0.002 240);
+      --surface:  oklch(100% 0 0);
+      --fg:       oklch(18% 0.014 250);
+      --muted:    oklch(52% 0.012 250);
+      --border:   oklch(91% 0.006 250);
+      --accent:   oklch(56% 0.20 258);
+      --accent-2: oklch(48% 0.18 258);
+      --radius:   10px;
+    }
+
+    /* === Reset === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    /* === Utilities === */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin-inline: auto;
+      padding-inline: clamp(20px, 5vw, 64px);
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    /* === Nav === */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in oklch, var(--bg) 88%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      height: 60px;
+    }
+    .nav-logo {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--fg);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--fg); }
+    .nav-cta {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--surface);
+      background: var(--fg);
+      padding: 8px 18px;
+      border-radius: 8px;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+    .nav-cta:hover { opacity: 0.85; }
+    .nav-mobile-btn {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: var(--fg);
+    }
+
+    /* === Hero === */
+    .hero {
+      padding-block: clamp(72px, 10vw, 120px);
+      text-align: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+    .hero-eyebrow::before,
+    .hero-eyebrow::after {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.5;
+    }
+    .hero h1 {
+      font-size: clamp(38px, 6.5vw, 76px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--fg);
+      max-width: 16ch;
+      margin-inline: auto;
+      margin-bottom: 20px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .hero-sub {
+      font-size: clamp(17px, 2vw, 21px);
+      color: var(--muted);
+      max-width: 52ch;
+      margin-inline: auto;
+      margin-bottom: 40px;
+      line-height: 1.55;
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--surface);
+      background: var(--fg);
+      padding: 13px 26px;
+      border-radius: var(--radius);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      padding: 12px 24px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-secondary:hover { border-color: var(--fg); color: var(--fg); }
+    .hero-note {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* === Hero mockup === */
+    .hero-mockup {
+      margin-top: clamp(48px, 6vw, 80px);
+      position: relative;
+    }
+    .mockup-frame {
+      width: 100%;
+      max-width: 900px;
+      margin-inline: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow:
+        0 1px 2px oklch(18% 0.014 250 / 0.04),
+        0 4px 16px oklch(18% 0.014 250 / 0.06),
+        0 24px 64px oklch(18% 0.014 250 / 0.08);
+    }
+    .mockup-topbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 16px;
+      background: oklch(97% 0.003 240);
+      border-bottom: 1px solid var(--border);
+    }
+    .mockup-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+    .mockup-body {
+      background: var(--surface);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 20px;
+      min-height: 320px;
+    }
+    .mockup-sidebar {
+      background: oklch(98% 0.003 240);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .mockup-sidebar-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .mockup-chip {
+      height: 32px;
+      border-radius: 6px;
+      background: var(--border);
+    }
+    .mockup-chip.active { background: color-mix(in oklch, var(--accent) 15%, transparent); }
+    .mockup-canvas {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .mockup-card {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mockup-card-title {
+      height: 14px;
+      width: 40%;
+      border-radius: 4px;
+      background: var(--fg);
+      opacity: 0.15;
+    }
+    .mockup-card-line {
+      height: 10px;
+      border-radius: 3px;
+      background: var(--border);
+    }
+    .mockup-card-line.w-90 { width: 90%; }
+    .mockup-card-line.w-70 { width: 70%; }
+    .mockup-card-line.w-55 { width: 55%; }
+    .mockup-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding-inline: 10px;
+      border-radius: 100px;
+      background: color-mix(in oklch, var(--accent) 12%, transparent);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      width: fit-content;
+    }
+
+    /* === Logos === */
+    .logos {
+      padding-block: 40px 56px;
+      border-top: 1px solid var(--border);
+    }
+    .logos-label {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+    .logos-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(32px, 5vw, 64px);
+      flex-wrap: wrap;
+    }
+    .logo-item {
+      font-size: 15px;
+      font-weight: 700;
+      color: oklch(75% 0.005 250);
+      letter-spacing: -0.02em;
+    }
+
+    /* === Section shared === */
+    .section { padding-block: clamp(64px, 8vw, 112px); }
+    .section-eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--fg);
+      margin-bottom: 16px;
+    }
+    .section-body {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 54ch;
+      line-height: 1.6;
+    }
+
+    /* === Problem === */
+    .problem { background: var(--surface); border-block: 1px solid var(--border); }
+    .problem-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(40px, 6vw, 96px);
+      align-items: center;
+    }
+    .problem-quote {
+      font-size: clamp(22px, 2.8vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.3;
+      color: var(--fg);
+    }
+    .problem-quote em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .problem-points { list-style: none; display: flex; flex-direction: column; gap: 20px; }
+    .problem-point {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .problem-point-icon {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      color: var(--muted);
+    }
+    .problem-point-text { font-size: 16px; color: var(--muted); }
+    .problem-point-text strong { color: var(--fg); font-weight: 600; }
+
+    /* === Features === */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 56px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .feature-card {
+      background: var(--surface);
+      padding: clamp(28px, 4vw, 44px) clamp(24px, 3vw, 36px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      color: var(--accent);
+    }
+    .feature-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+    .feature-desc {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* === How it works === */
+    .how { background: var(--surface); border-block: 1px solid var(--border); }
+    .how-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 56px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .how-step {
+      background: var(--surface);
+      padding: clamp(32px, 4vw, 48px) clamp(24px, 3vw, 36px);
+    }
+    .how-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .how-step-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      margin-bottom: 10px;
+    }
+    .how-step-desc { font-size: 15px; color: var(--muted); line-height: 1.6; }
+
+    /* === Testimonial === */
+    .testimonial { background: var(--fg); }
+    .testimonial .section-eyebrow { color: oklch(72% 0.10 258); }
+    .testimonial-card {
+      max-width: 680px;
+      margin-inline: auto;
+      text-align: center;
+    }
+    .testimonial-quote {
+      font-size: clamp(20px, 2.5vw, 28px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.4;
+      color: var(--surface);
+      margin-bottom: 28px;
+    }
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .testimonial-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: oklch(30% 0.015 250);
+    }
+    .testimonial-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--surface);
+      text-align: left;
+    }
+    .testimonial-role {
+      font-size: 13px;
+      color: oklch(60% 0.010 250);
+      text-align: left;
+    }
+
+    /* === CTA final === */
+    .cta-final {
+      text-align: center;
+      padding-block: clamp(80px, 10vw, 128px);
+    }
+    .cta-final .section-title { max-width: 18ch; margin-inline: auto; margin-bottom: 16px; }
+    .cta-final .section-body { margin-inline: auto; margin-bottom: 40px; }
+    .cta-note { margin-top: 18px; font-size: 13px; color: var(--muted); }
+
+    /* === Footer === */
+    .footer {
+      border-top: 1px solid var(--border);
+      padding-block: 36px;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .footer-brand { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
+    .footer-links { display: flex; gap: 24px; list-style: none; }
+    .footer-links a { font-size: 13px; color: var(--muted); }
+    .footer-links a:hover { color: var(--fg); }
+    .footer-copy { font-size: 13px; color: var(--muted); }
+
+    /* === Mobile === */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-mobile-btn { display: block; }
+      .problem-inner { grid-template-columns: 1fr; }
+      .features-grid { grid-template-columns: 1fr; }
+      .how-steps { grid-template-columns: 1fr; }
+      .mockup-body { grid-template-columns: 1fr; }
+      .mockup-sidebar { display: none; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 16px; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .btn-primary, .btn-secondary { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <header class="nav" role="banner">
+    <div class="container nav-inner">
+      <a href="#" class="nav-logo" aria-label="Forma — página inicial">Forma</a>
+      <nav aria-label="Navegação principal">
+        <ul class="nav-links">
+          <li><a href="#features">Funcionalidades</a></li>
+          <li><a href="#how">Como funciona</a></li>
+          <li><a href="#pricing">Preço</a></li>
+        </ul>
+      </nav>
+      <a href="#cta" class="nav-cta">Começar grátis</a>
+      <button class="nav-mobile-btn" aria-label="Abrir menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M2 5h16M2 10h16M2 15h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Hero -->
+    <section class="hero section" aria-labelledby="hero-heading">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span>Briefing visual</span>
+        </div>
+        <h1 id="hero-heading">Briefings que o time todo <em>entende</em></h1>
+        <p class="hero-sub">
+          Forma transforma suas ideias de produto em briefings visuais estruturados —
+          sem ambiguidade, sem retrabalho, sem páginas de texto que ninguém lê.
+        </p>
+        <div class="hero-actions">
+          <a href="#cta" class="btn-primary">
+            Criar briefing grátis
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="#how" class="btn-secondary">Ver como funciona</a>
+        </div>
+        <p class="hero-note">Sem cartão de crédito · 5 briefings grátis por mês</p>
+
+        <!-- Product mockup -->
+        <div class="hero-mockup" aria-hidden="true">
+          <div class="mockup-frame" role="img" aria-label="Interface do Forma mostrando um canvas de briefing">
+            <div class="mockup-topbar">
+              <div class="mockup-dot"></div>
+              <div class="mockup-dot"></div>
+              <div class="mockup-dot"></div>
+            </div>
+            <div class="mockup-body">
+              <div class="mockup-sidebar">
+                <div class="mockup-sidebar-label">Seções</div>
+                <div class="mockup-chip active"></div>
+                <div class="mockup-chip"></div>
+                <div class="mockup-chip"></div>
+                <div class="mockup-chip"></div>
+                <div class="mockup-chip"></div>
+              </div>
+              <div class="mockup-canvas">
+                <div class="mockup-card">
+                  <div class="mockup-tag">Objetivo</div>
+                  <div class="mockup-card-title"></div>
+                  <div class="mockup-card-line w-90"></div>
+                  <div class="mockup-card-line w-70"></div>
+                </div>
+                <div class="mockup-card">
+                  <div class="mockup-tag">Público</div>
+                  <div class="mockup-card-title"></div>
+                  <div class="mockup-card-line w-90"></div>
+                  <div class="mockup-card-line w-55"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Logos -->
+    <section class="logos" aria-labelledby="logos-heading">
+      <div class="container">
+        <p id="logos-heading" class="logos-label">Usado por times de produto em</p>
+        <div class="logos-row" aria-label="Empresas que usam Forma">
+          <span class="logo-item">Luma</span>
+          <span class="logo-item">Orbit</span>
+          <span class="logo-item">Novu</span>
+          <span class="logo-item">Vessel</span>
+          <span class="logo-item">Kibo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem -->
+    <section class="section problem" id="problem" aria-labelledby="problem-heading">
+      <div class="container problem-inner">
+        <div>
+          <p class="section-eyebrow">O problema</p>
+          <h2 id="problem-heading" class="section-title" style="max-width: 18ch;">
+            Briefings de texto criam mais dúvidas do que <em style="font-style:normal; color:var(--accent)">respostas</em>
+          </h2>
+        </div>
+        <ul class="problem-points">
+          <li class="problem-point">
+            <svg class="problem-point-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 7v4M10 13v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <p class="problem-point-text"><strong>Engenheiros e designers interpretam o mesmo texto de formas diferentes</strong> — o retrabalho aparece só na revisão.</p>
+          </li>
+          <li class="problem-point">
+            <svg class="problem-point-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 7v4M10 13v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <p class="problem-point-text"><strong>Decisões importantes ficam enterradas em threads de Slack</strong> ou nunca são registradas de forma estruturada.</p>
+          </li>
+          <li class="problem-point">
+            <svg class="problem-point-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10 7v4M10 13v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <p class="problem-point-text"><strong>Atualizar um briefing significa percorrer documentos espalhados</strong> — enquanto a versão em uso já está desatualizada.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features" aria-labelledby="features-heading">
+      <div class="container">
+        <p class="section-eyebrow">Funcionalidades</p>
+        <h2 id="features-heading" class="section-title" style="max-width: 22ch;">
+          Tudo que um briefing moderno precisa
+        </h2>
+        <p class="section-body">
+          Forma não é mais um documento. É um canvas colaborativo que mantém
+          objetivo, público, requisitos e decisões em um lugar só.
+        </p>
+        <div class="features-grid" role="list">
+          <div class="feature-card" role="listitem">
+            <svg class="feature-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <rect x="6" y="8" width="28" height="24" rx="3" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M12 16h16M12 21h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <h3 class="feature-title">Canvas estruturado</h3>
+            <p class="feature-desc">
+              Seções pré-definidas para objetivo, público, escopo, decisões e critérios de aceite.
+              Sem campo em branco, sem ambiguidade.
+            </p>
+          </div>
+          <div class="feature-card" role="listitem">
+            <svg class="feature-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <circle cx="20" cy="20" r="12" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M14 20l4 4 8-8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h3 class="feature-title">Aprovação em um clique</h3>
+            <p class="feature-desc">
+              Cada stakeholder assina a versão que revisou. O histórico de aprovações fica
+              registrado e auditável — sem prints de Slack.
+            </p>
+          </div>
+          <div class="feature-card" role="listitem">
+            <svg class="feature-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <path d="M8 20c0-6.627 5.373-12 12-12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M32 20c0 6.627-5.373 12-12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M22 10l-2-2-2 2M18 30l2 2 2-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h3 class="feature-title">Sincronizado em tempo real</h3>
+            <p class="feature-desc">
+              Atualizar o briefing reflete instantaneamente para todos. Nenhum integrante trabalha
+              em cima de uma versão desatualizada.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section how" id="how" aria-labelledby="how-heading">
+      <div class="container">
+        <p class="section-eyebrow">Como funciona</p>
+        <h2 id="how-heading" class="section-title" style="max-width: 20ch;">
+          De ideia a briefing aprovado em minutos
+        </h2>
+        <div class="how-steps">
+          <div class="how-step">
+            <div class="how-step-num" aria-label="Passo 1">01</div>
+            <h3 class="how-step-title">Descreva o que você quer construir</h3>
+            <p class="how-step-desc">
+              Preencha o canvas com objetivo, público e requisitos. O Forma sugere
+              perguntas para cobrir o que você esqueceu.
+            </p>
+          </div>
+          <div class="how-step">
+            <div class="how-step-num" aria-label="Passo 2">02</div>
+            <h3 class="how-step-title">Compartilhe e colete feedback</h3>
+            <p class="how-step-desc">
+              Envie um link. Stakeholders comentam diretamente no briefing, sem
+              precisar criar conta ou instalar nada.
+            </p>
+          </div>
+          <div class="how-step">
+            <div class="how-step-num" aria-label="Passo 3">03</div>
+            <h3 class="how-step-title">Aprove e comece a execução</h3>
+            <p class="how-step-desc">
+              Com todos alinhados, exporte para Jira, Linear ou Notion — ou comece
+              direto com o time já na mesma página.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonial -->
+    <section class="section testimonial" aria-labelledby="testimonial-heading">
+      <div class="container">
+        <p class="section-eyebrow" id="testimonial-heading">Times que usam Forma</p>
+        <div class="testimonial-card">
+          <blockquote class="testimonial-quote">
+            "A primeira sprint que usamos o Forma foi a primeira que terminamos sem uma única revisão
+            de escopo no meio do desenvolvimento."
+          </blockquote>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" aria-hidden="true"></div>
+            <div>
+              <p class="testimonial-name">Mariana Costa</p>
+              <p class="testimonial-role">Head of Product — Novu</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA final -->
+    <section class="section cta-final" id="cta" aria-labelledby="cta-heading">
+      <div class="container">
+        <p class="section-eyebrow">Comece hoje</p>
+        <h2 id="cta-heading" class="section-title">
+          Seu próximo briefing já poderia estar pronto
+        </h2>
+        <p class="section-body">
+          Grátis para times de até 3 pessoas. Sem cartão de crédito para começar.
+          Migre dos documentos de texto em menos de uma hora.
+        </p>
+        <div class="hero-actions">
+          <a href="#" class="btn-primary">
+            Criar conta grátis
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="#" class="btn-secondary">Falar com o time</a>
+        </div>
+        <p class="cta-note">Sem cartão de crédito · 5 briefings grátis · Cancele quando quiser</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" role="contentinfo">
+    <div class="container footer-inner">
+      <span class="footer-brand">Forma</span>
+      <nav aria-label="Links do rodapé">
+        <ul class="footer-links">
+          <li><a href="#">Produto</a></li>
+          <li><a href="#">Preço</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Contato</a></li>
+        </ul>
+      </nav>
+      <p class="footer-copy">© 2025 Forma. Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle (minimal)
+    const btn = document.querySelector('.nav-mobile-btn');
+    const links = document.querySelector('.nav-links');
+    if (btn && links) {
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!open));
+        links.style.display = open ? '' : 'flex';
+        if (!open) {
+          links.style.flexDirection = 'column';
+          links.style.position = 'absolute';
+          links.style.top = '60px';
+          links.style.left = '0';
+          links.style.right = '0';
+          links.style.background = 'var(--surface)';
+          links.style.borderBottom = '1px solid var(--border)';
+          links.style.padding = '20px clamp(20px, 5vw, 64px)';
+          links.style.gap = '16px';
+        } else {
+          links.removeAttribute('style');
+        }
+      });
+    }
+  </script>
+
+</body>
+</html>

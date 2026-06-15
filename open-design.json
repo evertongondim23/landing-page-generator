@@ -1,0 +1,137 @@
+{
+  "$schema": "https://open-design.ai/schemas/plugin.v1.json",
+  "specVersion": "1.0.0",
+  "name": "landing-page-generator",
+  "title": "Landing Page Generator",
+  "title_i18n": {
+    "pt-BR": "Gerador de Landing Page",
+    "en": "Landing Page Generator",
+    "es": "Generador de Landing Page",
+    "fr": "Générateur de Landing Page",
+    "de": "Landing-Page-Generator",
+    "zh-CN": "落地页生成器",
+    "ja": "ランディングページジェネレーター"
+  },
+  "version": "0.1.0",
+  "description": "Generates modern, clean, craft-quality marketing landing pages from a product brief. Anti-AI-slop rules enforced: real copy, real hierarchy, no emoji icons, no gradient washes. Specialist in responsive HTML/CSS frontend.",
+  "description_i18n": {
+    "pt-BR": "Gera landing pages modernas, limpas e com qualidade artesanal a partir de um briefing de produto. Regras anti-IA aplicadas: copy real, hierarquia visual, sem ícones emoji, sem gradientes excessivos. Especialista em frontend HTML/CSS responsivo.",
+    "en": "Generates modern, clean, craft-quality marketing landing pages from a product brief. Anti-AI-slop rules enforced: real copy, real hierarchy, no emoji icons, no gradient washes. Specialist in responsive HTML/CSS frontend.",
+    "es": "Genera landing pages modernas, limpias y de calidad artesanal a partir de un briefing de producto. Reglas anti-IA aplicadas: copy real, jerarquía visual, sin íconos emoji, sin destellos de gradiente.",
+    "fr": "Génère des landing pages modernes, propres et de qualité artisanale à partir d'un brief produit. Règles anti-IA appliquées : vrai contenu, vraie hiérarchie, pas d'icônes emoji, pas de dégradés excessifs."
+  },
+  "license": "MIT",
+  "author": {
+    "name": "evertongondim23",
+    "url": "https://github.com/evertongondim23"
+  },
+  "plugin.repo": "https://github.com/evertongondim23/landing-page-generator",
+  "homepage": "https://github.com/evertongondim23/landing-page-generator",
+  "tags": [
+    "landing-page",
+    "marketing",
+    "web",
+    "responsive",
+    "frontend",
+    "html",
+    "css",
+    "clean-design",
+    "conversion",
+    "saas",
+    "produto"
+  ],
+  "compat": {
+    "agentSkills": [
+      {
+        "path": "./SKILL.md"
+      }
+    ]
+  },
+  "od": {
+    "kind": "scenario",
+    "taskKind": "new-generation",
+    "mode": "web",
+    "scenario": "marketing",
+    "surface": "web",
+    "preview": {
+      "type": "html",
+      "entry": "./examples/landing-page-example.html"
+    },
+    "useCase": {
+      "query": {
+        "pt-BR": "Crie uma landing page moderna e clean para o meu produto. Sem cara de IA — design de qualidade e copy real. Preciso de: (1) nome e proposta de valor do produto, (2) público-alvo, (3) 3–5 benefícios principais, (4) CTA principal. Use o landing-page-generator.",
+        "en": "Create a modern, clean landing page for my product. No AI aesthetic — quality design and real copy. I need: (1) product name and value proposition, (2) target audience, (3) 3–5 key benefits, (4) primary CTA. Use the landing-page-generator."
+      },
+      "exampleOutputs": [
+        {
+          "path": "./examples/landing-page-example.html",
+          "title": "Exemplo — Forma (Visual Brief Builder)"
+        }
+      ]
+    },
+    "inputs": [
+      {
+        "name": "briefing",
+        "label": "Briefing do produto",
+        "type": "text",
+        "required": true,
+        "placeholder": "Descreva o produto, o público, o problema que resolve e o que o diferencia dos concorrentes"
+      },
+      {
+        "name": "audience",
+        "label": "Público-alvo",
+        "type": "text",
+        "required": false,
+        "placeholder": "Ex.: designers freelancers, fundadores de early-stage, PMEs de e-commerce"
+      },
+      {
+        "name": "brand_colors",
+        "label": "Cores da marca (opcional)",
+        "type": "text",
+        "required": false,
+        "placeholder": "Ex.: primary #0F172A, accent #6366F1"
+      },
+      {
+        "name": "sections",
+        "label": "Seções desejadas (opcional)",
+        "type": "text",
+        "required": false,
+        "placeholder": "Ex.: hero, features, how-it-works, pricing, FAQ, CTA"
+      }
+    ],
+    "context": {
+      "skills": [
+        {
+          "path": "./SKILL.md"
+        }
+      ],
+      "assets": [
+        "./examples/landing-page-example.html"
+      ]
+    },
+    "pipeline": {
+      "stages": [
+        {
+          "id": "discovery",
+          "atoms": [
+            "discovery-question-form"
+          ]
+        },
+        {
+          "id": "generate",
+          "atoms": [
+            "file-write",
+            "live-artifact"
+          ]
+        }
+      ]
+    },
+    "capabilities": [
+      "prompt:inject",
+      "fs:write"
+    ]
+  },
+  "plugin": {
+    "repo": "https://github.com/evertongondim23/landing-page-generator"
+  }
+}
